@@ -1,0 +1,3 @@
+@echo off
+cd /d "%~dp0"
+powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "$root = (Get-Location).Path; $pidFile = Join-Path $root '.server.pid'; $running = $false; if (Test-Path $pidFile) { try { $pidValue = [int](Get-Content $pidFile -ErrorAction Stop); $running = [bool](Get-Process -Id $pidValue -ErrorAction SilentlyContinue) } catch { $running = $false } }; if (-not $running) { Start-Process -FilePath 'node' -ArgumentList 'server.js' -WorkingDirectory $root -WindowStyle Hidden }; Start-Sleep -Milliseconds 500; Start-Process -FilePath 'powershell' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',(Join-Path $root 'floating-window.ps1')) -WorkingDirectory $root -WindowStyle Hidden"
