@@ -37,6 +37,7 @@ function Format-RemainingTime([datetime]$ResetAt) {
 $Form = New-Object System.Windows.Forms.Form
 $Form.Text = "Codex Quota"
 $Form.TopMost = $true
+$Form.ShowInTaskbar = $false
 $Form.FormBorderStyle = "None"
 $Form.StartPosition = "Manual"
 $Form.Size = New-Object System.Drawing.Size(92, 92)
