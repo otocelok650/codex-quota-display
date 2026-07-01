@@ -1,46 +1,130 @@
-# Codex 余量监控
+# Codex Quota Monitor
 
-本项目是一个本地网页面板，用来实时显示 Codex 剩余额度和距离下次更新还有多久。
+A small Windows desktop floating widget for monitoring Codex quota usage.
 
-## 启动
+一个用于监控 Codex 额度使用情况的 Windows 桌面悬浮窗小工具。
 
-```powershell
-npm start
+## Features
+
+功能：
+
+- Reads local Codex session logs and extracts `rate_limits`
+- 自动读取本机 Codex 会话日志，并提取 `rate_limits`
+
+- Shows remaining quota percentage, for example `72%`
+- 显示剩余额度百分比，例如 `72%`
+
+- Shows time until the next quota reset, for example `3:42`
+- 显示距离下次额度刷新的剩余时间，例如 `3:42`
+
+- Uses a small round always-on-top floating window
+- 使用小型圆形悬浮窗，并始终置顶
+
+- No title bar
+- 没有标题栏
+
+- Right-click the floating window to show `Close`
+- 右键点击悬浮窗会显示 `Close`
+
+- Left-click `Close` to exit the floating window
+- 左键点击 `Close` 关闭悬浮窗
+
+- Left-drag the floating window to move it
+- 按住鼠标左键拖动悬浮窗可以移动位置
+
+## Start
+
+启动：
+
+Double-click:
+
+双击：
+
+```text
+start-server.bat
 ```
 
-然后打开：
+This starts the local background server and opens the desktop floating window.
+
+它会启动本地后台服务，并打开桌面悬浮窗。
+
+## Web View
+
+网页查看：
+
+The same data is also available in a browser:
+
+同样的数据也可以在浏览器中查看：
 
 ```text
 http://127.0.0.1:4141
 ```
 
-Windows 下也可以直接运行 `start-server.bat`。
+The web page only shows:
 
-如果想用桌面悬浮窗，运行：
+网页只显示：
+
+- remaining quota
+- 剩余额度
+
+- next reset countdown
+- 下次刷新倒计时
+
+## Stop
+
+停止：
+
+To close the floating window, right-click the window and choose `Close`.
+
+关闭悬浮窗：右键点击悬浮窗，然后选择 `Close`。
+
+To stop the background server, double-click:
+
+关闭后台服务：双击：
 
 ```text
-start-quota-monitor.bat
+stop-background-server.bat
 ```
 
-悬浮窗右上角关闭即可退出悬浮窗。后台网页服务可用 `stop-background-server.bat` 关闭。
+## How It Works
 
-## 填入真实额度
+工作原理：
 
-编辑 `data/usage.json`：
+The program reads local Codex JSONL session files and looks for:
 
-```json
-{
-  "remaining": 42,
-  "total": 100,
-  "unit": "messages",
-  "resetAt": "2026-07-02T08:00:00+08:00",
-  "resetHourLocal": 8,
-  "note": "当前数据来自手动填写"
-}
+程序会读取本机 Codex JSONL 会话文件，并查找：
+
+```text
+token_count.rate_limits.primary.used_percent
 ```
 
-页面会每 5 秒刷新一次文件内容，倒计时每秒刷新一次。
+The remaining quota is calculated as:
 
-## 当前限制
+剩余额度的计算方式是：
 
-我检查了本机 `.codex` 状态文件和日志，当前没有发现 Codex Desktop 公开缓存的“真实剩余额度”字段。因此程序先提供可实时刷新的本地数据源，并附带本机 Codex 会话统计作为参考。以后如果 Codex 暴露 quota 接口或本地字段，只需要在 `server.js` 的 `readUsageFile()` 附近接入即可。
+```text
+100 - used_percent
+```
+
+Important: this is a remaining percentage, not an exact number of remaining messages.
+
+注意：这里显示的是剩余百分比，不是精确的剩余消息条数。
+
+## Files
+
+文件说明：
+
+- `server.js`: local HTTP server and Codex rate-limit reader
+- `server.js`：本地 HTTP 服务和 Codex 额度读取逻辑
+
+- `floating-window.ps1`: round Windows floating widget
+- `floating-window.ps1`：Windows 圆形悬浮窗
+
+- `public/`: minimal web UI
+- `public/`：极简网页界面
+
+- `start-server.bat`: one-click start for server and floating widget
+- `start-server.bat`：一键启动后台服务和悬浮窗
+
+- `stop-background-server.bat`: stop the background server
+- `stop-background-server.bat`：关闭后台服务
